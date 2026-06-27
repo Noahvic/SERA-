@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Alguém Especial</title>
+    <style>
+        :root {
+            --coral: #d97b73;
+            --red: #e23b4e;
+            --pink-bg: #ffeef0;
+            --window-bg: #fbcbc9;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: var(--pink-bg);
+            font-family: 'Courier New', Courier, monospace;
+            overflow: hidden;
+        }
+
+        /* Fundo com corações flutuantes */
+        .hearts-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .window {
+            position: relative;
+            z-index: 10;
+            width: 340px;
+            background-color: white;
+            border: 5px solid var(--coral);
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .titlebar {
+            background-color: var(--coral);
+            color: white;
+            padding: 8px 12px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+        }
+
+        .window-controls {
+            display: flex;
+            gap: 5px;
+        }
+
+        .control {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: white;
+            opacity: 0.7;
+        }
+
+        .content {
+            padding: 24px;
+            text-align: center;
+            background-image: radial-gradient(var(--window-bg) 15%, transparent 16%),
+                              radial-gradient(var(--window-bg) 15%, transparent 16%);
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+            background-color: #fff1f2;
+        }
+
+        .top-hearts {
+            color: var(--red);
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            font-size: 18px;
+            color: #4a4a4a;
+            margin: 10px 0 20px 0;
+            line-height: 1.4;
+        }
+
+        /* Gatinho Pixel Art */
+        .cat-container {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 25px auto;
+            position: relative;
+        }
+
+        .pixel-cat {
+            width: 100%;
+            height: 100%;
+            background-color: #222;
+            clip-path: polygon(
+                20% 10%, 40% 10%, 40% 30%, 60% 30%, 60% 10%, 80% 10%, 80% 30%, 90% 30%, 90% 90%, 10% 90%, 10% 30%, 20% 30%
+            );
+            position: relative;
+        }
+
+        .cat-face {
+            position: absolute;
+            top: 40px;
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+            padding: 0 15px;
+            box-sizing: border-box;
+        }
+
+        .eye {
+            width: 12px;
+            height: 12px;
+            background-color: white;
+            position: relative;
+        }
+        .eye::after {
+            content: '';
+            position: absolute;
+            bottom: 0; right: 0;
+            width: 6px; height: 6px;
+            background-color: #222;
+        }
+
+        .blush {
+            position: absolute;
+            top: 55px;
+            width: 14px;
+            height: 8px;
+            background-color: #ff9494;
+        }
+        .blush.left { left: 12px; }
+        .blush.right { right: 12px; }
+
+        /* Coração Centralizado */
+        .pixel-heart {
+            position: absolute;
+            top: 55px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 26px;
+            height: 26px;
+            z-index: 5;
+        }
+
+        /* Animação do gatinho dançando */
+        @keyframes dance {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-6px) rotate(-4deg); }
+            75% { transform: translateY(-6px) rotate(4deg); }
+        }
+
+        .dancing-cat {
+            animation: dance 0.5s infinite ease-in-out;
+        }
+
+        /* Animação do coração pulsando */
+        @keyframes pulse-heart {
+            0% { transform: translateX(-50%) scale(1); }
+            100% { transform: translateX(-50%) scale(1.2); }
+        }
+
+        /* Botões */
+        .buttons {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            margin-top: 20px;
+            min-height: 110px;
+            position: relative;
+        }
+
+        button {
+            padding: 10px 25px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 16px;
+            font-weight: bold;
+            border: 3px dashed var(--red);
+            background-color: white;
+            color: var(--red);
+            cursor: pointer;
+            border-radius: 8px;
+            outline: none;
+            box-shadow: 0 4px 0 var(--red);
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+
+        button:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 var(--red);
+        }
+
+        #noBtn {
+            position: absolute;
+            transition: left 0.2s ease, top 0.2s ease;
+            z-index: 100;
+        }
+
+        #yesBtn {
+            z-index: 10;
+        }
+
+        /* Estado de Sucesso */
+        .success-message {
+            display: none;
+        }
+
+        .animated-hearts {
+            position: absolute;
+            color: var(--red);
+            animation: floatUp 2s linear infinite;
+            opacity: 0;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) scale(0.5); opacity: 1; }
+            100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" src="musica.mp3" loop></audio>
+
+    <div class="hearts-bg" id="heartsBg"></div>
+
+    <div class="window" id="loveWindow">
+        <div class="titlebar">
+            <span>MENSAGEM</span>
+            <div class="window-controls">
+                <div class="control"></div>
+                <div class="control"></div>
+                <div class="control"></div>
+            </div>
+        </div>
+        
+        <div class="content" id="windowContent">
+            <div class="top-hearts">♥ • ♥ • ♥</div>
+            
+            <div id="interactiveStage">
+                <h1>Você deixa eu te fazer a pessoa mais feliz do mundo? ✨</h1>
+                
+                <div class="cat-container">
+                    <div class="pixel-cat"></div>
+                    <div class="cat-face">
+                        <div class="eye"></div>
+                        <div class="eye"></div>
+                    </div>
+                    <div class="blush left"></div>
+                    <div class="blush right"></div>
+                    <svg class="pixel-heart" viewBox="0 0 32 32">
+                        <path d="M16 28.5S2 16.5 2 9.5A7.5 7.5 0 0 1 16 6a7.5 7.5 0 0 1 14 3.5c0 7-14 19-14 19z" fill="#e23b4e"/>
+                    </svg>
+                </div>
+
+                <div class="buttons">
+                    <button id="yesBtn">SIM</button>
+                    <button id="noBtn">NÃO</button>
+                </div>
+            </div>
+
+            <div class="success-message" id="successStage">
+                <h1>Ebaaa! ❤️</h1>
+                
+                <div class="cat-container dancing-cat">
+                    <div class="pixel-cat" style="background-color: #333;"></div>
+                    <div class="cat-face" style="top: 38px;">
+                        <span style="color: white; font-weight: bold; font-size: 20px; letter-spacing: 12px; margin-left: 8px;">^^</span>
+                    </div>
+                    <div class="blush left"></div>
+                    <div class="blush right"></div>
+                    <svg class="pixel-heart" viewBox="0 0 32 32" style="animation: pulse-heart 0.4s infinite alternate;">
+                        <path d="M16 28.5S2 16.5 2 9.5A7.5 7.5 0 0 1 16 6a7.5 7.5 0 0 1 14 3.5c0 7-14 19-14 19z" fill="#e23b4e"/>
+                    </svg>
+                </div>
+                
+                <p style="color: var(--red); font-weight: bold; font-size: 14px; margin-top: 15px;">Cada momento com você é especial!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const interactiveStage = document.getElementById('interactiveStage');
+        const successStage = document.getElementById('successStage');
+        const heartsBg = document.getElementById('heartsBg');
+        const bgMusic = document.getElementById('bgMusic');
+
+        // Configuração inicial de posicionamento do botão NÃO
+        noBtn.style.left = '50%';
+        noBtn.style.transform = 'translateX(-50%)';
+        noBtn.style.top = '60px';
+
+        // Função que faz o botão NÃO fugir
+        function moveButton() {
+            const windowWidth = 300; 
+            const windowHeight = 100;
+            
+            const randomX = Math.floor(Math.random() * (windowWidth - 80));
+            const randomY = Math.floor(Math.random() * windowHeight);
+
+            noBtn.style.transform = 'none'; 
+            noBtn.style.left = `${randomX}px`;
+            noBtn.style.top = `${randomY}px`;
+        }
+
+        noBtn.addEventListener('mouseenter', moveButton);
+        noBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            moveButton();
+        });
+
+        // Ação ao clicar no SIM
+        yesBtn.addEventListener('click', () => {
+            interactiveStage.style.display = 'none';
+            successStage.style.display = 'block';
+            
+            // Toca a música sua ao clicar
+            if(bgMusic.paused) {
+                bgMusic.play().catch(error => {
+                    console.log("Erro ao tocar a música (verifique se o arquivo musica.mp3 está na pasta):", error);
+                });
+            }
+
+            startHeartRain();
+        });
+
+        // Chuva de corações ao aceitar
+        function startHeartRain() {
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.classList.add('animated-hearts');
+                heart.innerHTML = '❤️';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                heart.style.fontSize = (Math.random() * 15 + 15) + 'px';
+                heartsBg.appendChild(heart);
+
+                setTimeout(() => {
+                    heart.remove();
+                }, 4000);
+            }, 150);
+        }
+    </script>
+</body>
+</html>
